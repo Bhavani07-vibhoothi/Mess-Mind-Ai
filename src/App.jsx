@@ -90,14 +90,24 @@ export default function App() {
   const [sidebarPinned, setSidebarPinned] = useState(false)
   const [loggedInUser, setLoggedInUser] = useState(null)
   
-  // Centralized real-time Bookings State
+  // Centralized real-time Bookings State with safety fallback
   const [bookings, setBookings] = useState(() => {
-    const saved = localStorage.getItem('messmind_bookings')
-    return saved ? JSON.parse(saved) : initialBookings
+    try {
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('messmind_bookings') : null
+      return saved ? JSON.parse(saved) : initialBookings
+    } catch (err) {
+      return initialBookings
+    }
   })
 
   useEffect(() => {
-    localStorage.setItem('messmind_bookings', JSON.stringify(bookings))
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('messmind_bookings', JSON.stringify(bookings))
+      }
+    } catch (err) {
+      // Safe fallback
+    }
   }, [bookings])
 
   const handleNavigate = (page) => {
